@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aditi Biswas — WorldQuant University Applied Data Science Lab · 8 Case Studies</title>
+<meta name="claude:search" content="A standalone showcase of eight completed applied data science case studies from a 16-week lab. Visitors switch between a connected roadmap pipeline with expandable inline case panels and an executive slide-deck viewer with keyboard navigation, filter projects by analytical track, and hover or toggle animated charts. Dark navy consulting-style design with emerald and cyan accents, like a data science portfolio module or case-study deck." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','ui-sans-serif','system-ui'],mono:['JetBrains Mono','ui-monospace']},colors:{base:'#090D16',card:'#111827'}}}};</script>
+<style>
+  html{scroll-behavior:smooth} body{overflow-x:clip;background:#090D16;color:#e2e8f0;font-family:Inter,ui-sans-serif,system-ui;-webkit-font-smoothing:antialiased}
+  .glass{background:rgba(9,13,22,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .morph{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.8,.2,1),opacity .4s;opacity:0}
+  .morph.open{grid-template-rows:1fr;opacity:1} .morph>div{overflow:hidden;min-height:0}
+  .enter-r{animation:enR .45s cubic-bezier(.2,.8,.2,1) both} .enter-l{animation:enL .45s cubic-bezier(.2,.8,.2,1) both} .fade{animation:fd .45s ease both}
+  @keyframes enR{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}} @keyframes enL{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}} @keyframes fd{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .grow{transform-box:fill-box;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+  .draw{stroke-dasharray:1;transition:stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1)}
+  input[type=range]{accent-color:#10B981}
+  #boot{position:fixed;inset:0;display:grid;place-items:center;color:#475569;font-size:13px;letter-spacing:.12em}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="boot">LOADING CASE STUDIES…</div>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>window.react=window.React;</script>
+<script src="https://unpkg.com/lucide-react@0.263.1/dist/umd/lucide-react.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useCallback, useMemo } = React;
+const L = window.LucideReact || {};
+const Icon = ({ name, className = 'w-4 h-4', sw = 1.8 }) => { const C = L[name]; return C ? <C className={className} strokeWidth={sw} aria-hidden="true" /> : <span className={className} />; };
+
+/* =====================================================================
+   CONTENT — all case-study copy and headline metrics live here.
+   ===================================================================== */
+const TRACKS = {
+  1: { label: 'Track 1: Pricing & Valuation', range: '01–02', stage: 'Stage 1', short: 'Pricing & Valuation', color: '#10B981', chip: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10' },
+  2: { label: 'Track 2: Macro & Operational Risk', range: '03–05', stage: 'Stage 2', short: 'Macro & Operational Risk', color: '#06B6D4', chip: 'text-cyan-300 border-cyan-500/30 bg-cyan-500/10' },
+  3: { label: 'Track 3: Behavioral Choice & Growth', range: '06–08', stage: 'Stage 3', short: 'Behavioral Choice & Growth', color: '#2DD4BF', chip: 'text-teal-200 border-teal-400/30 bg-teal-400/10' },
+};
+
+const PROJECTS = [
+  { n: '01', track: 1, icon: 'Home', dataset: 'Housing in Mexico', title: 'Hedonic Pricing & Market Elasticity Engine', chart: 'mexico',
+    context: 'Regional property prices across Mexico are fragmented and noisy. The goal was to identify the true structural and location-based drivers of asset pricing and replace pricing guesswork with a defensible valuation baseline.',
+    scale: '~21,000+ regional property listings across Mexican states; cleaned missing coordinates, currency normalization (MXN to USD), and outlier trimming.',
+    kpis: [['~21,000+', 'property listings'], ['−32%', 'MAE vs. baseline mean'], ['>74%', 'price variance from location + m²']],
+    built: 'End-to-end ETL cleaning pipeline in pandas + Ridge Regression hedonic pricing model isolating per-square-meter premiums by region.',
+    pipeline: ['Ingest and merge regional listing files', 'Clean missing coordinates and trim price/area outliers', 'Normalize currency (MXN → USD)', 'Fit Ridge Regression hedonic pricing model', 'Isolate per-m² premiums by region'],
+    stack: ['Python', 'pandas', 'Linear Regression', 'Ridge Regularization', 'Data Wrangling'] },
+  { n: '02', track: 1, icon: 'Building2', dataset: 'Housing in Buenos Aires', title: 'Multi-Variable Valuation & Margin Leakage Model', chart: 'ba',
+    context: 'In a high-inflation urban market, surface area alone fails to predict buyer willingness-to-pay. The model needed to capture neighborhood and geospatial value so that premiums—and discount leakage—become measurable.',
+    scale: '~18,000+ urban apartment listings in Capital Federal (Buenos Aires); engineered neighborhood one-hot encoding, lat/lon proximity features, and property-type imputation.',
+    kpis: [['~18,000+', 'apartment listings'], ['0.54 → 0.81', 'out-of-sample R²'], ['6', 'neighborhood premiums ranked']],
+    built: 'Automated Scikit-Learn pipeline (SimpleImputer, OneHotEncoder, Ridge) quantifying neighborhood-level pricing premiums and discount leakage.',
+    pipeline: ['Benchmark an area-only baseline (R² 0.54)', 'Engineer lat/lon proximity features', 'One-hot encode neighborhoods; impute property type', 'Chain SimpleImputer → OneHotEncoder → Ridge', 'Rank neighborhood premiums vs. city median'],
+    stack: ['Python', 'Scikit-Learn', 'Feature Engineering', 'Geolocation & Neighborhood Encoding'] },
+  { n: '03', track: 2, icon: 'Wind', dataset: 'Air Quality in Nairobi', title: 'High-Frequency Environmental Time-Series Forecasting', chart: 'nairobi',
+    context: 'Urban air quality in emerging hubs swings hour to hour. Reliable short-horizon PM2.5 forecasts support public-health warnings and operational planning.',
+    scale: '~120,000+ hourly PM2.5 sensor readings queried directly from a NoSQL MongoDB database and resampled into rolling time windows.',
+    kpis: [['~120,000+', 'hourly PM2.5 readings'], ['−28%', 'RMSE vs. naive walk-forward'], ['ARMA/ARIMA', 'tuned lag structure']],
+    built: 'Automated MongoDB-to-pandas ingestion pipeline + stationarity testing (ACF/PACF) + walk-forward time-series forecasting engine.',
+    pipeline: ['Query hourly readings from MongoDB', 'Resample and localize timestamps; rolling windows', 'Test stationarity; read ACF/PACF', 'Tune ARMA/ARIMA lag parameters', 'Validate with rolling-origin walk-forward evaluation'],
+    stack: ['Python', 'MongoDB', 'Time-Series ARMA/ARIMA Models', 'Rolling Window Analytics'] },
+  { n: '04', track: 2, icon: 'Landmark', dataset: 'Earthquake Damage in Nepal', title: 'Structural Vulnerability & Resilience Classification', chart: 'nepal',
+    context: 'After a major earthquake, institutions must prioritize capital and reconstruction. The task was to score building-level structural risk with rules that decision-makers can audit.',
+    scale: '~260,000+ post-earthquake building inspection records joined across relational SQL tables (foundation type, roof material, height, age, ground condition).',
+    kpis: [['~260,000+', 'inspection records'], ['~74%', 'validation accuracy'], ['>60%', 'split importance: foundation + superstructure']],
+    built: 'SQL relational extraction + Decision Tree & Logistic Regression classifiers tuned for interpretability so institutions can audit risk rules.',
+    pipeline: ['Join building, structure and damage tables in SQL', 'Encode foundation, roof, height, age, ground condition', 'Train Logistic Regression baseline', 'Tune Decision Tree depth for interpretability', 'Rank the top 4 vulnerability predictors'],
+    stack: ['Python', 'SQL', 'Logistic Regression', 'Decision Trees', 'Feature Importance Analysis'] },
+  { n: '05', track: 2, icon: 'ShieldAlert', dataset: 'Bankruptcy in Poland', title: 'Corporate Insolvency & Credit Risk Diagnostics', chart: 'poland',
+    context: 'Distressed firms are rare in balance-sheet data, so naive models miss most of them. The objective was an early-warning filter that catches distress before default.',
+    scale: '~10,000+ corporate financial statements with 64 financial ratios and severe class imbalance (<5% distressed firms).',
+    kpis: [['~10,000+', 'financial statements'], ['0.31 → 0.84', 'minority-class recall'], ['64', 'financial ratios · <5% distressed']],
+    built: 'Imbalanced classification pipeline with automated median imputation, resampling, and precision-recall trade-off tuning for B2B credit screening.',
+    pipeline: ['Load 64-ratio statements; diagnose <5% minority class', 'Median-impute missing ratios', 'Rebalance with SMOTE resampling', 'Train Random Forest & Gradient Boosting', 'Tune decision threshold on precision–recall'],
+    stack: ['Python', 'Random Forest', 'Gradient Boosting', 'SMOTE/Resampling', 'Precision-Recall Tuning'] },
+  { n: '06', track: 3, icon: 'Users', dataset: 'Customer Segmentation in the US', title: 'Behavioral Consumer & Wealth Cohort Clustering', chart: 'us',
+    context: 'Demographic averages hide how households actually save, borrow and invest. The aim was to uncover distinct financial-behavior and wealth-tier cohorts for targeted clienteling and retention.',
+    scale: 'US Survey of Consumer Finances (~5,000+ households) filtered to credit-constrained and high-net-worth behavioral cohorts across 10+ financial variables.',
+    kpis: [['~5,000+', 'households (SCF)'], ['>72%', 'variance in 2 PCA components'], ['4', 'Silhouette-validated clusters']],
+    built: 'Unsupervised K-Means clustering + PCA dimensionality reduction profiling spending, debt-to-income, and asset-holding behavior for VIC clienteling.',
+    pipeline: ['Filter SCF to behavioral cohorts', 'Select 10+ high-variance financial features; scale', 'Choose k with Silhouette scores (k = 4)', 'Fit K-Means clustering', 'Project with PCA and profile each cohort'],
+    stack: ['Python', 'K-Means Clustering', 'PCA (Principal Component Analysis)', 'Variance Analysis'] },
+  { n: '07', track: 3, icon: 'FlaskConical', dataset: 'A/B Testing at WorldQuant University', title: 'Behavioral Experimentation & Conversion Lift Analysis', chart: 'ab',
+    context: 'Do targeted behavioral nudges actually move applicants through the funnel? The question required a properly powered randomized experiment, not anecdote.',
+    scale: '~20,000+ prospective applicant funnel records extracted from MongoDB comparing control vs. behavioral nudge treatment cohorts.',
+    kpis: [['~20,000+', 'applicant funnel records'], ['+4.8%', 'conversion lift'], ['p < 0.01', 'at 80% statistical power']],
+    built: 'Randomized experiment validation engine calculating sample size requirements, conversion lift, confidence intervals, and p-values.',
+    pipeline: ['Define hypotheses and randomized cohorts', 'Compute required sample size (80% power)', 'Extract funnel events from MongoDB', 'Run two-sample Chi-Square test', 'Report lift, confidence interval and p-value'],
+    stack: ['Python', 'MongoDB', 'Hypothesis Testing', 'Chi-Square Tests', 'Statistical Power & Lift Calculation'] },
+  { n: '08', track: 3, icon: 'TrendingUp', dataset: 'Market Forecasting in India', title: 'Emerging Market Volatility & Asset Risk Modeling', chart: 'india',
+    context: 'Indian equity returns cluster into calm and turbulent regimes. Modeling conditional volatility supports strategic capital timing and risk budgeting.',
+    scale: 'Multi-year daily equity return series (~2,500+ trading days) fetched live via Alpha Vantage REST API with SQLite local caching.',
+    kpis: [['~2,500+', 'trading days'], ['α + β ≈ 0.94', 'GARCH(1,1) persistence'], ['GARCH > static', 'in high-volatility regimes']],
+    built: 'Production-style API ingestion + SQLite storage + GARCH volatility forecasting pipeline capturing emerging-market risk regimes.',
+    pipeline: ['Fetch daily prices via Alpha Vantage REST API', 'Cache to a local SQLite database', 'Compute returns; test volatility clustering', 'Fit GARCH(1,1) conditional volatility', 'Compare against static historical variance'],
+    stack: ['Python', 'Alpha Vantage API', 'SQLite', 'GARCH Volatility Modeling', 'Financial Time-Series Pipelines'] },
+];
+
+const TAKEAWAYS = {
+  '01': 'Built a valuation baseline to eliminate pricing guesswork and isolate high-margin property attributes.',
+  '02': 'Quantified neighborhood price premiums and structural value drivers applicable to luxury real estate and retail assortment pricing.',
+  '03': 'Engineered automated MongoDB-to-Python ingestion pipelines for forecasting volatile daily operational metrics.',
+  '04': 'Delivered interpretable risk-scoring models balancing predictive accuracy with clear institutional decision rules.',
+  '05': 'Built an early-warning financial risk filter for B2B credit screening, vendor evaluation, and portfolio protection.',
+  '06': 'Isolated high-net-worth and credit-active behavioral segments—directly transferable to luxury VIC (Very Important Client) clienteling and targeted retention.',
+  '07': 'Designed rigorous randomized experimentation workflows to validate pricing tiers, subscription nudges, and digital conversion funnels.',
+  '08': 'Built API-driven forecasting pipelines capturing emerging-market risk regimes and macro demand shifts.',
+};
+PROJECTS.forEach(p => { p.takeaway = TAKEAWAYS[p.n]; });
+
+const FILTERS = [['all', 'All 8 Projects'], [1, 'Track 1: Pricing & Valuation (01–02)'], [2, 'Track 2: Macro & Operational Risk (03–05)'], [3, 'Track 3: Behavioral Choice & Growth (06–08)']];
+
+/* =====================================================================
+   CHART TOOLKIT — custom animated SVG with hover tooltips
+   ===================================================================== */
+const W = 600, H = 320, PAD = { l: 54, r: 18, t: 18, b: 40 };
+const IW = W - PAD.l - PAD.r, IH = H - PAD.t - PAD.b;
+function rng(seed) { let a = seed; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(r) { return Math.sqrt(-2 * Math.log(r() + 1e-9)) * Math.cos(2 * Math.PI * r()); }
+const lin = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+
+function usePlay(key) {
+  const [p, setP] = useState(false);
+  useEffect(() => { setP(false); let a, b; a = requestAnimationFrame(() => { b = requestAnimationFrame(() => setP(true)); }); return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); }; }, [key]);
+  return p;
+}
+
+function Axes({ x, y, xTicks = [], yTicks = [], xLabel, yLabel, xFmt = v => v, yFmt = v => v }) {
+  return (
+    <g fontSize="11" fill="#64748b" fontFamily="Inter">
+      {yTicks.map(v => <g key={'y' + v}><line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} stroke="#1e293b" strokeDasharray="3 5" /><text x={PAD.l - 8} y={y(v) + 4} textAnchor="end">{yFmt(v)}</text></g>)}
+      {xTicks.map(v => <text key={'x' + v} x={x(v)} y={H - PAD.b + 18} textAnchor="middle">{xFmt(v)}</text>)}
+      <line x1={PAD.l} x2={W - PAD.r} y1={H - PAD.b} y2={H - PAD.b} stroke="#334155" />
+      {xLabel && <text x={PAD.l + IW / 2} y={H - 6} textAnchor="middle" fill="#475569">{xLabel}</text>}
+      {yLabel && <text transform={`translate(13 ${PAD.t + IH / 2}) rotate(-90)`} textAnchor="middle" fill="#475569">{yLabel}</text>}
+    </g>
+  );
+}
+
+function ChartBox({ tip, children, onLeave, height = 'h-[300px] sm:h-[330px]' }) {
+  return (
+    <div className={`relative w-full ${height}`} onMouseLeave={onLeave}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-full" preserveAspectRatio="xMidYMid meet">{children}</svg>
+      {tip && (
+        <div className="pointer-events-none absolute z-10 px-3 py-2 rounded-md border border-slate-700 bg-[#0b1220]/95 shadow-xl text-[12px] leading-snug whitespace-nowrap"
+          style={{ left: `${tip.x / W * 100}%`, top: `${tip.y / H * 100}%`, transform: `translate(${tip.x > W * .62 ? 'calc(-100% - 12px)' : '12px'}, -50%)` }}>
+          {tip.title && <div className="font-semibold text-white mb-0.5">{tip.title}</div>}
+          {tip.lines.map(([k, v, c], i) => <div key={i} className="flex gap-3 justify-between"><span className="text-slate-400 flex items-center gap-1.5">{c && <span className="w-2 h-2 rounded-full" style={{ background: c }} />}{k}</span><span className="text-slate-100 font-medium tabular-nums">{v}</span></div>)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- 01 Mexico: scatter → regression by state ---------- */
+const MX_STATES = [['Distrito Federal', 1480, '#10B981'], ['Nuevo León', 1190, '#06B6D4'], ['Jalisco', 1010, '#2DD4BF'], ['Querétaro', 900, '#38BDF8'], ['Estado de México', 740, '#94A3B8']];
+function ChartMexico({ view, play }) {
+  const [tip, setTip] = useState(null); const [hi, setHi] = useState(null);
+  const pts = useMemo(() => { const r = rng(11); return MX_STATES.flatMap(([s, slope, c], k) => Array.from({ length: 14 }, () => { const a = 55 + r() * 210; return { s, c, k, a, p: Math.max(30000, slope * a * (1 + gauss(r) * .13)) }; })); }, []);
+  if (view === 1) {
+    const x = lin(0, 1600, 0, IW), bh = IH / MX_STATES.length;
+    return (<ChartBox tip={tip} onLeave={() => setTip(null)}>
+      {[0, 400, 800, 1200, 1600].map(v => <g key={v}><line x1={PAD.l + 100 + x(v) * .78} x2={PAD.l + 100 + x(v) * .78} y1={PAD.t} y2={H - PAD.b} stroke="#1e293b" strokeDasharray="3 5" /><text x={PAD.l + 100 + x(v) * .78} y={H - PAD.b + 18} fontSize="11" fill="#64748b" textAnchor="middle">${v}</text></g>)}
+      <text x={PAD.l + 100 + IW * .39} y={H - 6} fontSize="11" fill="#475569" textAnchor="middle">Modeled price per m² (USD)</text>
+      {MX_STATES.map(([s, v, c], i) => <g key={s} onMouseMove={() => setTip({ x: PAD.l + 100 + x(v) * .78, y: PAD.t + i * bh + bh / 2, title: s, lines: [['Price / m²', '$' + v.toLocaleString()], ['vs. lowest state', '+' + Math.round((v / 740 - 1) * 100) + '%']] })}>
+        <text x={PAD.l + 92} y={PAD.t + i * bh + bh / 2 + 4} fontSize="12" fill="#cbd5e1" textAnchor="end">{s}</text>
+        <rect className="grow" x={PAD.l + 100} y={PAD.t + i * bh + 9} width={x(v) * .78} height={bh - 18} rx="3" fill={c} style={{ transform: `scaleX(${play ? 1 : 0})`, transitionDelay: i * 80 + 'ms' }} />
+      </g>)}
+    </ChartBox>);
+  }
+  const x = lin(40, 280, PAD.l, W - PAD.r), y = lin(0, 450000, H - PAD.b, PAD.t);
+  return (<div>
+    <ChartBox tip={tip} onLeave={() => { setTip(null); }}>
+      <Axes x={x} y={y} xTicks={[50, 100, 150, 200, 250]} yTicks={[0, 100000, 200000, 300000, 400000]} yFmt={v => '$' + v / 1000 + 'k'} xLabel="Surface area (m²)" yLabel="Price (USD)" />
+      {pts.map((p, i) => <circle key={i} cx={x(p.a)} cy={y(Math.min(p.p, 445000))} r={hi === p.k ? 5 : 3.6} fill={p.c} fillOpacity={hi === null || hi === p.k ? .75 : .12}
+        style={{ opacity: play ? 1 : 0, transition: `opacity .5s ${i * 6}ms, r .2s` }}
+        onMouseEnter={() => setTip({ x: x(p.a), y: y(Math.min(p.p, 445000)), title: p.s, lines: [['Area', Math.round(p.a) + ' m²'], ['Price', '$' + Math.round(p.p).toLocaleString()], ['USD / m²', '$' + Math.round(p.p / p.a).toLocaleString()]] })} />)}
+      {MX_STATES.map(([s, slope, c], k) => <path key={s} d={`M${x(45)},${y(slope * 45)} L${x(275)},${y(Math.min(slope * 275, 448000))}`} pathLength="1" className="draw" stroke={c} strokeWidth={hi === k ? 3 : 2} fill="none" opacity={hi === null || hi === k ? 1 : .15} style={{ strokeDashoffset: play ? 0 : 1, transitionDelay: 400 + k * 120 + 'ms' }} />)}
+    </ChartBox>
+    <Legend items={MX_STATES.map(([s, , c], k) => [s, c, k])} active={hi} onHover={setHi} />
+  </div>);
+}
+const Legend = ({ items, active, onHover }) => (
+  <div className="flex flex-wrap gap-x-4 gap-y-1.5 justify-center mt-1">
+    {items.map(([l, c, k]) => <button key={l} onMouseEnter={() => onHover(k)} onMouseLeave={() => onHover(null)} onClick={() => onHover(active === k ? null : k)} className={`text-[11.5px] inline-flex items-center gap-1.5 transition-opacity ${active === null || active === k ? 'text-slate-300' : 'text-slate-600'}`}><span className="w-2.5 h-2.5 rounded-full" style={{ background: c }} />{l}</button>)}
+  </div>
+);
+
+/* ---------- 02 Buenos Aires: premiums + R² ---------- */
+const BA = [['Puerto Madero', 62], ['Palermo', 28], ['Recoleta', 24], ['Belgrano', 19], ['Núñez', 15], ['Colegiales', 11]];
+function ChartBA({ view, play }) {
+  const [tip, setTip] = useState(null);
+  if (view === 1) {
+    const bars = [['Area-only baseline', .54, '#475569'], ['Multi-variable geospatial model', .81, '#10B981']];
+    const y = lin(0, 1, H - PAD.b, PAD.t), bw = 130;
+    return (<ChartBox tip={tip} onLeave={() => setTip(null)}>
+      <Axes x={v => v} y={y} yTicks={[0, .25, .5, .75, 1]} yFmt={v => v.toFixed(2)} yLabel="Out-of-sample R²" />
+      {bars.map(([l, v, c], i) => { const cx = PAD.l + IW * (i ? .7 : .3); return <g key={l} onMouseMove={() => setTip({ x: cx, y: y(v), title: l, lines: [['R²', v.toFixed(2)], ['Variance explained', Math.round(v * 100) + '%']] })}>
+        <rect className="grow" x={cx - bw / 2} y={y(v)} width={bw} height={y(0) - y(v)} rx="4" fill={c} style={{ transform: `scaleY(${play ? 1 : 0})`, transformOrigin: 'bottom', transitionDelay: i * 200 + 'ms' }} />
+        <text x={cx} y={y(v) - 10} textAnchor="middle" fontSize="18" fontWeight="700" fill="#fff" style={{ opacity: play ? 1 : 0, transition: `opacity .4s ${700 + i * 200}ms` }}>{v.toFixed(2)}</text>
+        <text x={cx} y={H - PAD.b + 20} textAnchor="middle" fontSize="12" fill="#94a3b8">{l}</text>
+      </g>; })}
+      <path d={`M${PAD.l + IW * .3 + 70},${y(.6)} Q${PAD.l + IW * .5},${y(.95)} ${PAD.l + IW * .7 - 72},${y(.86)}`} stroke="#06B6D4" strokeWidth="1.5" fill="none" strokeDasharray="4 4" style={{ opacity: play ? 1 : 0, transition: 'opacity .5s 1s' }} />
+      <text x={PAD.l + IW * .5} y={y(.97)} textAnchor="middle" fontSize="12" fill="#06B6D4" fontWeight="600" style={{ opacity: play ? 1 : 0, transition: 'opacity .5s 1.1s' }}>+0.27 R²</text>
+    </ChartBox>);
+  }
+  const x = lin(0, 70, 0, IW - 120), bh = IH / BA.length;
+  return (<ChartBox tip={tip} onLeave={() => setTip(null)}>
+    {[0, 20, 40, 60].map(v => <g key={v}><line x1={PAD.l + 90 + x(v)} x2={PAD.l + 90 + x(v)} y1={PAD.t} y2={H - PAD.b} stroke="#1e293b" strokeDasharray="3 5" /><text x={PAD.l + 90 + x(v)} y={H - PAD.b + 18} fontSize="11" fill="#64748b" textAnchor="middle">+{v}%</text></g>)}
+    <text x={PAD.l + 90 + (IW - 120) / 2} y={H - 6} fontSize="11" fill="#475569" textAnchor="middle">Valuation premium over city median</text>
+    {BA.map(([n, v], i) => <g key={n} onMouseMove={() => setTip({ x: PAD.l + 90 + x(v), y: PAD.t + i * bh + bh / 2, title: n, lines: [['Premium vs. median', '+' + v + '%'], ['Rank', '#' + (i + 1) + ' of 6']] })}>
+      <text x={PAD.l + 82} y={PAD.t + i * bh + bh / 2 + 4} fontSize="12" fill="#cbd5e1" textAnchor="end">{n}</text>
+      <rect className="grow" x={PAD.l + 90} y={PAD.t + i * bh + 8} width={x(v)} height={bh - 16} rx="3" fill={i === 0 ? '#10B981' : i < 3 ? '#06B6D4' : '#334155'} style={{ transform: `scaleX(${play ? 1 : 0})`, transitionDelay: i * 90 + 'ms' }} />
+      <text x={PAD.l + 98 + x(v)} y={PAD.t + i * bh + bh / 2 + 4} fontSize="12" fill="#e2e8f0" fontWeight="600" style={{ opacity: play ? 1 : 0, transition: `opacity .4s ${600 + i * 90}ms` }}>+{v}%</text>
+    </g>)}
+  </ChartBox>);
+}
+
+/* ---------- 03 Nairobi: time series + forecast band ---------- */
+function ChartNairobi({ view, play }) {
+  const [tip, setTip] = useState(null);
+  const d = useMemo(() => { const r = rng(3); const n = 120, obs = []; let e = 0;
+    for (let i = 0; i < n; i++) { e = .72 * e + gauss(r) * 3.2; obs.push(Math.max(3, 16 + 7 * Math.sin((i - 7) / 24 * 2 * Math.PI) + 3 * Math.sin(i / 12 * Math.PI) + e)); }
+    const roll = obs.map((_, i) => { const s = obs.slice(Math.max(0, i - 23), i + 1); return s.reduce((a, b) => a + b, 0) / s.length; });
+    return { obs, roll, split: 96 }; }, []);
+  if (view === 1) {
+    const bars = [['Naive walk-forward baseline', 100, '#475569'], ['Tuned ARMA/ARIMA', 72, '#06B6D4']];
+    const y = lin(0, 110, H - PAD.b, PAD.t), bw = 130;
+    return (<ChartBox tip={tip} onLeave={() => setTip(null)}>
+      <Axes x={v => v} y={y} yTicks={[0, 25, 50, 75, 100]} yLabel="RMSE (indexed, baseline = 100)" />
+      {bars.map(([l, v, c], i) => { const cx = PAD.l + IW * (i ? .7 : .3); return <g key={l} onMouseMove={() => setTip({ x: cx, y: y(v), title: l, lines: [['RMSE index', v], ['vs. baseline', i ? '−28%' : '—']] })}>
+        <rect className="grow" x={cx - bw / 2} y={y(v)} width={bw} height={y(0) - y(v)} rx="4" fill={c} style={{ transform: `scaleY(${play ? 1 : 0})`, transformOrigin: 'bottom', transitionDelay: i * 200 + 'ms' }} />
+        <text x={cx} y={y(v) - 10} textAnchor="middle" fontSize="18" fontWeight="700" fill="#fff" style={{ opacity: play ? 1 : 0, transition: `opacity .4s ${700 + i * 200}ms` }}>{v}</text>
+        <text x={cx} y={H - PAD.b + 20} textAnchor="middle" fontSize="12" fill="#94a3b8">{l}</text>
+      </g>; })}
+      <text x={PAD.l + IW * .5} y={y(92)} textAnchor="middle" fontSize="13" fill="#10B981" fontWeight="700" style={{ opacity: play ? 1 : 0, transition: 'opacity .5s 1s' }}>−28% RMSE</text>
+    </ChartBox>);
+  }
+  const n = d.obs.length, x = lin(0, n - 1, PAD.l, W - PAD.r), y = lin(0, 40, H - PAD.b, PAD.t);
+  const fc = d.obs.map((v, i) => i < d.split ? null : d.roll[d.split - 1] * .55 + d.obs[i] * .45);
+  const path = (arr, from = 0, to = n) => arr.slice(from, to).map((v, i) => `${i ? 'L' : 'M'}${x(i + from).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const band = Array.from({ length: n - d.split }, (_, k) => k + d.split);
+  const bandD = 'M' + band.map(i => `${x(i)},${y(fc[i] + 4 + (i - d.split) * .18)}`).join(' L') + ' L' + band.slice().reverse().map(i => `${x(i)},${y(Math.max(0, fc[i] - 4 - (i - d.split) * .18))}`).join(' L') + 'Z';
+  const move = e => { const b = e.currentTarget.getBoundingClientRect(); const sx = (e.clientX - b.left) / b.width * W; const i = Math.round(Math.max(0, Math.min(n - 1, (sx - PAD.l) / IW * (n - 1)))); setTip({ i, x: x(i), y: y(d.obs[i]), title: `Hour ${i}  (day ${Math.floor(i / 24) + 1}, ${String(i % 24).padStart(2, '0')}:00)`, lines: [['Observed PM2.5', d.obs[i].toFixed(1) + ' µg/m³', '#94A3B8'], ['Rolling 24h mean', d.roll[i].toFixed(1), '#10B981'], ...(fc[i] ? [['Forecast', fc[i].toFixed(1), '#06B6D4']] : [])] }); };
+  return (<div>
+    <ChartBox tip={tip} onLeave={() => setTip(null)}>
+      <Axes x={x} y={y} xTicks={[0, 24, 48, 72, 96, 119]} yTicks={[0, 10, 20, 30, 40]} xLabel="Hour" yLabel="PM2.5 (µg/m³)" />
+      <rect x={x(d.split)} y={PAD.t} width={x(n - 1) - x(d.split)} height={IH} fill="#06B6D4" fillOpacity=".04" />
+      <text x={x(d.split) + 6} y={PAD.t + 12} fontSize="11" fill="#06B6D4">Walk-forward forecast</text>
+      <path d={bandD} fill="#06B6D4" fillOpacity=".14" style={{ opacity: play ? 1 : 0, transition: 'opacity .6s 1.2s' }} />
+      <path d={path(d.obs)} pathLength="1" className="draw" stroke="#94A3B8" strokeOpacity=".7" strokeWidth="1.4" fill="none" style={{ strokeDashoffset: play ? 0 : 1 }} />
+      <path d={path(d.roll)} pathLength="1" className="draw" stroke="#10B981" strokeWidth="2.4" fill="none" style={{ strokeDashoffset: play ? 0 : 1, transitionDelay: '.3s' }} />
+      <path d={path(fc.map(v => v ?? 0), d.split)} stroke="#06B6D4" strokeWidth="2.2" strokeDasharray="6 4" fill="none" style={{ opacity: play ? 1 : 0, transition: 'opacity .6s 1.3s' }} />
+      {tip && <g><line x1={tip.x} x2={tip.x} y1={PAD.t} y2={H - PAD.b} stroke="#475569" /><circle cx={tip.x} cy={tip.y} r="4" fill="#fff" /></g>}
+      <rect x={PAD.l} y={PAD.t} width={IW} height={IH} fill="transparent" onMouseMove={move} />
+    </ChartBox>
+    <Legend items={[['Observed hourly', '#94A3B8', 0], ['Rolling 24h mean', '#10B981', 1], ['ARIMA forecast + band', '#06B6D4', 2]]} active={null} onHover={() => {}} />
+  </div>);
+}
+
+/* ---------- 04 Nepal: damage probability by category ---------- */
+const NEPAL = {
+  0: { axis: 'P(severe damage)', data: [['Mud-mortar stone/brick', .68], ['Bamboo / timber', .41], ['Other', .35], ['Cement-stone/brick', .29], ['Reinforced concrete', .12]] },
+  1: { axis: 'P(severe damage)', data: [['Adobe / mud', .71], ['Mud-mortar stone', .66], ['Timber', .38], ['Cement-mortar brick', .24], ['RC engineered', .08]] },
+  2: { axis: 'Share of split importance', data: [['Foundation type', .34], ['Superstructure material', .28], ['Roof type', .14], ['Building age', .11]] },
+};
+function ChartNepal({ view, play }) {
+  const [tip, setTip] = useState(null);
+  const { axis, data } = NEPAL[view]; const max = view === 2 ? .4 : .8;
+  const y = lin(0, max, H - PAD.b, PAD.t), bw = IW / data.length;
+  return (<ChartBox tip={tip} onLeave={() => setTip(null)}>
+    <Axes x={v => v} y={y} yTicks={view === 2 ? [0, .1, .2, .3, .4] : [0, .2, .4, .6, .8]} yFmt={v => Math.round(v * 100) + '%'} yLabel={axis} />
+    {data.map(([l, v], i) => { const cx = PAD.l + bw * i + bw / 2; const c = view === 2 ? (i < 2 ? '#10B981' : '#334155') : (v > .5 ? '#f43f5e' : v > .3 ? '#06B6D4' : '#10B981');
+      return <g key={l} onMouseMove={() => setTip({ x: cx, y: y(v), title: l, lines: [[view === 2 ? 'Split importance' : 'Severe-damage probability', Math.round(v * 100) + '%'], ...(view === 2 && i < 2 ? [['Foundation + superstructure', '62% combined']] : [])] })}>
+        <rect className="grow" x={cx - bw * .32} y={y(v)} width={bw * .64} height={y(0) - y(v)} rx="4" fill={c} fillOpacity=".9" style={{ transform: `scaleY(${play ? 1 : 0})`, transformOrigin: 'bottom', transitionDelay: i * 90 + 'ms' }} />
+        <text x={cx} y={y(v) - 8} textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff" style={{ opacity: play ? 1 : 0, transition: `opacity .4s ${600 + i * 90}ms` }}>{Math.round(v * 100)}%</text>
+        <text x={cx} y={H - PAD.b + 18} textAnchor="middle" fontSize="10.5" fill="#94a3b8">{l.length > 18 ? l.slice(0, 17) + '…' : l}</text>
+      </g>; })}
+  </ChartBox>);
+}
+
+/* ---------- 05 Poland: PR curve with threshold slider ---------- */
+function ChartPoland({ view, play }) {
+  const [tip, setTip] = useState(null); const [t, setT] = useState(.32);
+  const tuned = rr => Math.max(.04, .95 - .7 * Math.pow(rr, 3)), base = rr => Math.max(.04, .88 - .8 * Math.pow(rr, 1.1));
+  const recallAt = th => Math.min(.99, Math.max(.05, 1 - .9 * Math.pow(th, 1.5)));
+  if (view === 1) {
+    const bars = [['Unbalanced baseline', .31, '#475569'], ['SMOTE + GB/RF tuned', .84, '#10B981']];
+    const y = lin(0, 1, H - PAD.b, PAD.t), bw = 130;
+    return (<ChartBox tip={tip} onLeave={() => setTip(null)}>
+      <Axes x={v => v} y={y} yTicks={[0, .25, .5, .75, 1]} yFmt={v => v.toFixed(2)} yLabel="Minority-class recall" />
+      {bars.map(([l, v, c], i) => { const cx = PAD.l + IW * (i ? .7 : .3); return <g key={l} onMouseMove={() => setTip({ x: cx, y: y(v), title: l, lines: [['Recall (distressed firms)', v.toFixed(2)], ['Distressed firms caught', 'about ' + Math.round(v * 100) + ' in 100']] })}>
+        <rect className="grow" x={cx - bw / 2} y={y(v)} width={bw} height={y(0) - y(v)} rx="4" fill={c} style={{ transform: `scaleY(${play ? 1 : 0})`, transformOrigin: 'bottom', transitionDelay: i * 200 + 'ms' }} />
+        <text x={cx} y={y(v) - 10} textAnchor="middle" fontSize="18" fontWeight="700" fill="#fff" style={{ opacity: play ? 1 : 0, transition: `opacity .4s ${700 + i * 200}ms` }}>{v.toFixed(2)}</text>
+        <text x={cx} y={H - PAD.b + 20} textAnchor="middle" fontSize="12" fill="#94a3b8">{l}</text>
+      </g>; })}
+    </ChartBox>);
+  }
+  const x = lin(0, 1, PAD.l, W - PAD.r), y = lin(0, 1, H - PAD.b, PAD.t);
+  const curve = f => Array.from({ length: 50 }, (_, i) => { const rr = i / 49; return `${i ? 'L' : 'M'}${x(rr).toFixed(1)},${y(f(rr)).toFixed(1)}`; }).join(' ');
+  const rc = recallAt(t), pc = tuned(rc);
+  return (<div>
+    <ChartBox tip={tip} onLeave={() => setTip(null)}>
+      <Axes x={x} y={y} xTicks={[0, .25, .5, .75, 1]} yTicks={[0, .25, .5, .75, 1]} xFmt={v => v.toFixed(2)} yFmt={v => v.toFixed(2)} xLabel="Recall (distress detection sensitivity)" yLabel="Precision" />
+      <path d={curve(base)} pathLength="1" className="draw" stroke="#475569" strokeWidth="2" strokeDasharray="1" fill="none" style={{ strokeDashoffset: play ? 0 : 1 }} />
+      <path d={curve(tuned)} pathLength="1" className="draw" stroke="#10B981" strokeWidth="2.6" fill="none" style={{ strokeDashoffset: play ? 0 : 1, transitionDelay: '.3s' }} />
+      <line x1={x(rc)} x2={x(rc)} y1={y(pc)} y2={H - PAD.b} stroke="#06B6D4" strokeDasharray="3 3" />
+      <line x1={PAD.l} x2={x(rc)} y1={y(pc)} y2={y(pc)} stroke="#06B6D4" strokeDasharray="3 3" />
+      <circle cx={x(rc)} cy={y(pc)} r="7" fill="#06B6D4" stroke="#090D16" strokeWidth="2" style={{ opacity: play ? 1 : 0, transition: 'opacity .4s 1.3s' }}
+        onMouseEnter={() => setTip({ x: x(rc), y: y(pc), title: `Threshold ${t.toFixed(2)}`, lines: [['Recall', rc.toFixed(2)], ['Precision', pc.toFixed(2)], ['False-alarm share of flags', Math.round((1 - pc) * 100) + '%']] })} />
+      <text x={x(.06)} y={y(.97)} fontSize="11" fill="#10B981">— SMOTE + boosted ensemble</text>
+      <text x={x(.06)} y={y(.9)} fontSize="11" fill="#64748b">— unbalanced baseline</text>
+    </ChartBox>
+    <div className="mt-2 px-2 grid sm:grid-cols-[1fr_auto] gap-3 items-center">
+      <label className="text-[12px] text-slate-400 flex items-center gap-3"><span className="shrink-0">Risk threshold</span>
+        <input type="range" min="0.05" max="0.9" step="0.01" value={t} onChange={e => setT(+e.target.value)} className="w-full" /><span className="tabular-nums text-white w-10">{t.toFixed(2)}</span></label>
+      <div className="flex gap-3 text-[12px]"><span className="text-slate-400">Recall <b className="text-emerald-300 tabular-nums">{rc.toFixed(2)}</b></span><span className="text-slate-400">Precision <b className="text-cyan-300 tabular-nums">{pc.toFixed(2)}</b></span></div>
+    </div>
+  </div>);
+}
+
+/* ---------- 06 US: PCA clusters ---------- */
+const COHORTS = [
+  { name: 'Credit-constrained renters', c: '#64748B', at: [-1.7, -.6], profile: ['Debt-to-income', 'High'], profile2: ['Liquid assets', 'Very low'] },
+  { name: 'Emerging middle', c: '#38BDF8', at: [-.3, .9], profile: ['Debt-to-income', 'Moderate'], profile2: ['Liquid assets', 'Building'] },
+  { name: 'Asset-building homeowners', c: '#06B6D4', at: [.9, -.8], profile: ['Debt-to-income', 'Mortgage-led'], profile2: ['Liquid assets', 'Moderate'] },
+  { name: 'High-net-worth investors', c: '#10B981', at: [2.1, 1.3], profile: ['Debt-to-income', 'Low'], profile2: ['Liquid assets', 'High · diversified'] },
+];
+function ChartUS({ view, play }) {
+  const [tip, setTip] = useState(null); const [hi, setHi] = useState(null);
+  const pts = useMemo(() => { const r = rng(6); return COHORTS.flatMap((c, k) => Array.from({ length: k === 3 ? 22 : 34 }, () => ({ k, x: c.at[0] + gauss(r) * .42, y: c.at[1] + gauss(r) * .38 }))); }, []);
+  if (view === 1) {
+    const comps = [['PC1', 49], ['PC2', 24], ['PC3', 9], ['PC4', 6], ['PC5', 4]];
+    const y = lin(0, 60, H - PAD.b, PAD.t), bw = IW / comps.length; let cum = 0;
+    const cumPts = comps.map(([, v], i) => { cum += v; return [PAD.l + bw * i + bw / 2, lin(0, 100, H - PAD.b, PAD.t)(cum), cum]; });
+    return (<ChartBox tip={tip} onLeave={() => setTip(null)}>
+      <Axes x={v => v} y={y} yTicks={[0, 15, 30, 45, 60]} yFmt={v => v + '%'} yLabel="Variance explained" />
+      {comps.map(([l, v], i) => { const cx = PAD.l + bw * i + bw / 2; return <g key={l} onMouseMove={() => setTip({ x: cx, y: y(v), title: l, lines: [['Variance explained', v + '%'], ['Cumulative', cumPts[i][2] + '%']] })}>
+        <rect className="grow" x={cx - bw * .3} y={y(v)} width={bw * .6} height={y(0) - y(v)} rx="4" fill={i < 2 ? '#10B981' : '#334155'} style={{ transform: `scaleY(${play ? 1 : 0})`, transformOrigin: 'bottom', transitionDelay: i * 90 + 'ms' }} />
+        <text x={cx} y={H - PAD.b + 18} textAnchor="middle" fontSize="12" fill="#94a3b8">{l}</text>
+      </g>; })}
+      <path d={cumPts.map(([px, py], i) => `${i ? 'L' : 'M'}${px},${py}`).join(' ')} pathLength="1" className="draw" stroke="#06B6D4" strokeWidth="2" fill="none" style={{ strokeDashoffset: play ? 0 : 1, transitionDelay: '.5s' }} />
+      {cumPts.map(([px, py, c], i) => <g key={i} style={{ opacity: play ? 1 : 0, transition: `opacity .3s ${900 + i * 80}ms` }}><circle cx={px} cy={py} r="4" fill="#06B6D4" /><text x={px} y={py - 9} fontSize="11" textAnchor="middle" fill="#67e8f9">{c}%</text></g>)}
+      <text x={PAD.l + 8} y={PAD.t + 8} fontSize="11" textAnchor="start" fill="#67e8f9">— cumulative · PC1+PC2 = 73%</text>
+    </ChartBox>);
+  }
+  const x = lin(-3, 3.4, PAD.l, W - PAD.r), y = lin(-2.2, 2.6, H - PAD.b, PAD.t);
+  return (<div>
+    <ChartBox tip={tip} onLeave={() => setTip(null)}>
+      <Axes x={x} y={y} xTicks={[-2, -1, 0, 1, 2, 3]} yTicks={[-2, -1, 0, 1, 2]} xLabel="Principal component 1" yLabel="Principal component 2" />
+      {pts.map((p, i) => { const c = COHORTS[p.k]; return <circle key={i} cx={x(p.x)} cy={y(p.y)} r={hi === p.k ? 5 : 4} fill={c.c} fillOpacity={hi === null || hi === p.k ? .8 : .1}
+        style={{ opacity: play ? 1 : 0, transform: play ? 'none' : `translate(${(x(0) - x(p.x)) * .6}px, ${(y(0) - y(p.y)) * .6}px)`, transition: `opacity .6s ${i * 4}ms, transform .9s cubic-bezier(.2,.8,.2,1) ${i * 4}ms` }}
+        onMouseEnter={() => { setHi(p.k); setTip({ x: x(p.x), y: y(p.y), title: c.name, lines: [c.profile, c.profile2, ['Cluster', (p.k + 1) + ' of 4']] }); }} onMouseLeave={() => setHi(null)} />; })}
+      {COHORTS.map((c, k) => <g key={c.name} style={{ opacity: play ? 1 : 0, transition: 'opacity .5s 1s' }}><circle cx={x(c.at[0])} cy={y(c.at[1])} r="9" fill="none" stroke="#fff" strokeWidth="1.5" /><line x1={x(c.at[0]) - 4} x2={x(c.at[0]) + 4} y1={y(c.at[1])} y2={y(c.at[1])} stroke="#fff" /><line y1={y(c.at[1]) - 4} y2={y(c.at[1]) + 4} x1={x(c.at[0])} x2={x(c.at[0])} stroke="#fff" /></g>)}
+    </ChartBox>
+    <Legend items={COHORTS.map((c, k) => [c.name, c.c, k])} active={hi} onHover={setHi} />
+  </div>);
+}
+
+/* ---------- 07 A/B: funnel bars + CI ---------- */
+const FUNNEL = [['Landing / nudge exposure', 100, 100], ['Started application', 38.2, 42.9], ['Completed application', 20.0, 24.8]];
+function ChartAB({ view, play }) {
+  const [tip, setTip] = useState(null);
+  if (view === 1) {
+    const x = lin(-2, 8, PAD.l + 20, W - PAD.r - 20), cy = PAD.t + IH / 2;
+    return (<ChartBox tip={tip} onLeave={() => setTip(null)}>
+      {[-2, 0, 2, 4, 6, 8].map(v => <g key={v}><line x1={x(v)} x2={x(v)} y1={PAD.t + 30} y2={H - PAD.b} stroke={v === 0 ? '#f43f5e' : '#1e293b'} strokeDasharray={v === 0 ? '0' : '3 5'} /><text x={x(v)} y={H - PAD.b + 18} fontSize="11" textAnchor="middle" fill={v === 0 ? '#fb7185' : '#64748b'}>{v > 0 ? '+' : ''}{v}</text></g>)}
+      <text x={PAD.l + IW / 2} y={H - 6} fontSize="11" fill="#475569" textAnchor="middle">Conversion lift, treatment − control (percentage points)</text>
+      <text x={x(0) + 6} y={PAD.t + 26} fontSize="11" fill="#fb7185">No effect</text>
+      <g onMouseMove={() => setTip({ x: x(4.8), y: cy, title: 'Estimated lift', lines: [['Point estimate', '+4.8 pts'], ['95% CI (approx.)', '+3.6 to +6.0'], ['Chi-Square p-value', '< 0.01'], ['Power', '80%']] })}>
+        <line x1={x(3.6)} x2={x(6.0)} y1={cy} y2={cy} stroke="#06B6D4" strokeWidth="4" strokeLinecap="round" className="grow" style={{ transform: `scaleX(${play ? 1 : 0})`, transformOrigin: 'center' }} />
+        <circle cx={x(4.8)} cy={cy} r="10" fill="#10B981" stroke="#090D16" strokeWidth="3" style={{ opacity: play ? 1 : 0, transition: 'opacity .4s .7s' }} />
+        <text x={x(4.8)} y={cy - 22} fontSize="16" fontWeight="700" textAnchor="middle" fill="#fff" style={{ opacity: play ? 1 : 0, transition: 'opacity .4s .9s' }}>+4.8</text>
+      </g>
+      <g transform={`translate(${W - PAD.r} ${PAD.t + 4})`}>
+        <rect x="-214" y="-2" width="214" height="22" rx="11" fill="#10B981" fillOpacity=".12" stroke="#10B981" strokeOpacity=".4" />
+        <text x="-107" y="13" fontSize="11" textAnchor="middle" fill="#6ee7b7" fontWeight="600">Interval excludes zero → significant</text>
+      </g>
+    </ChartBox>);
+  }
+  const rowH = IH / FUNNEL.length, x = lin(0, 100, 0, IW - 150);
+  return (<div className="relative">
+    <div className="absolute right-2 top-0 z-[1] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11.5px] font-semibold" style={{ opacity: play ? 1 : 0, transition: 'opacity .4s 1.1s' }}><Icon name="BadgeCheck" className="w-3.5 h-3.5" />Significant · p &lt; 0.01</div>
+    <ChartBox tip={tip} onLeave={() => setTip(null)}>
+      {FUNNEL.map(([l, c, t], i) => { const y0 = PAD.t + i * rowH + 18; return <g key={l}>
+        <text x={PAD.l - 40} y={y0 - 4} fontSize="12" fill="#cbd5e1" fontWeight="600">{l}</text>
+        {[['Control', c, '#475569', 0], ['Treatment (nudge)', t, '#10B981', 1]].map(([g, v, col, j]) => <g key={g} onMouseMove={() => setTip({ x: PAD.l - 40 + x(v), y: y0 + j * 24 + 9, title: `${l} · ${g}`, lines: [['Rate', v.toFixed(1) + '%'], ...(i ? [['Lift vs. control', '+' + (t - c).toFixed(1) + ' pts']] : [])] })}>
+          <rect className="grow" x={PAD.l - 40} y={y0 + j * 24} width={x(v)} height="18" rx="3" fill={col} style={{ transform: `scaleX(${play ? 1 : 0})`, transitionDelay: i * 180 + j * 90 + 'ms' }} />
+          <text x={PAD.l - 34 + x(v)} y={y0 + j * 24 + 13} fontSize="11.5" fill="#e2e8f0" style={{ opacity: play ? 1 : 0, transition: `opacity .4s ${700 + i * 180}ms` }}>{v.toFixed(1)}%</text>
+        </g>)}
+        {i === 2 && <text x={W - PAD.r} y={y0 + 34} fontSize="15" fontWeight="700" textAnchor="end" fill="#10B981" style={{ opacity: play ? 1 : 0, transition: 'opacity .4s 1.2s' }}>+4.8% lift</text>}
+      </g>; })}
+    </ChartBox>
+    <Legend items={[['Control', '#475569', 0], ['Treatment (behavioral nudge)', '#10B981', 1]]} active={null} onHover={() => {}} />
+  </div>);
+}
+
+/* ---------- 08 India: returns + GARCH volatility ---------- */
+function ChartIndia({ view, play }) {
+  const [tip, setTip] = useState(null);
+  const d = useMemo(() => { const r = rng(8); const n = 260, a = .09, b = .85, w = 1.2 * (1 - a - b); let s2 = 1.2, ret = [], vol = [];
+    for (let i = 0; i < n; i++) { const shock = (i > 150 && i < 175) ? 2.4 : 1; const z = gauss(r) * shock; const e = Math.sqrt(s2) * z; ret.push(e); vol.push(Math.sqrt(s2)); s2 = w + a * e * e + b * s2; }
+    const stat = Math.sqrt(ret.reduce((s, v) => s + v * v, 0) / n); return { ret, vol, stat, n }; }, []);
+  const x = lin(0, d.n - 1, PAD.l, W - PAD.r), top = PAD.t, midH = IH * .5;
+  const yR = lin(-7, 7, top + midH - 6, top), yV = lin(0, 5, H - PAD.b, top + midH + 14);
+  const move = e => { const b = e.currentTarget.getBoundingClientRect(); const sx = (e.clientX - b.left) / b.width * W; const i = Math.round(Math.max(0, Math.min(d.n - 1, (sx - PAD.l) / IW * (d.n - 1)))); setTip({ x: x(i), y: yV(d.vol[i]), title: `Trading day ${i + 1}`, lines: [['Daily return', (d.ret[i] >= 0 ? '+' : '') + d.ret[i].toFixed(2) + '%', '#64748B'], ['GARCH σ', d.vol[i].toFixed(2) + '%', '#10B981'], ...(view === 1 ? [['Static σ', d.stat.toFixed(2) + '%', '#f59e0b']] : [])] }); };
+  const volPath = d.vol.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${yV(Math.min(v, 5)).toFixed(1)}`).join(' ');
+  return (<div>
+    <ChartBox tip={tip} onLeave={() => setTip(null)}>
+      <text x={PAD.l} y={top + 10} fontSize="11" fill="#64748b">Daily returns (%)</text>
+      <line x1={PAD.l} x2={W - PAD.r} y1={yR(0)} y2={yR(0)} stroke="#334155" />
+      {d.ret.map((v, i) => <rect key={i} x={x(i) - .9} y={v > 0 ? yR(Math.min(v, 7)) : yR(0)} width="1.8" height={Math.abs(yR(Math.max(-7, Math.min(v, 7))) - yR(0))} fill={Math.abs(v) > 2.5 ? '#f43f5e' : '#64748B'} style={{ opacity: play ? 1 : 0, transition: `opacity .3s ${i * 3}ms` }} />)}
+      <text x={PAD.l} y={top + midH + 24} fontSize="11" fill="#64748b">Conditional volatility σ (%)</text>
+      {[0, 2.5, 5].map(v => <g key={v}><line x1={PAD.l} x2={W - PAD.r} y1={yV(v)} y2={yV(v)} stroke="#1e293b" strokeDasharray="3 5" /><text x={PAD.l - 8} y={yV(v) + 4} fontSize="11" fill="#64748b" textAnchor="end">{v}</text></g>)}
+      <rect x={x(150)} y={top} width={x(175) - x(150)} height={IH} fill="#f43f5e" fillOpacity=".06" />
+      <text x={x(162)} y={H - PAD.b + 16} fontSize="11" fill="#fb7185" textAnchor="middle">High-volatility regime</text>
+      {[0, 50, 100, 150, 200, 250].map(v => <text key={v} x={x(v)} y={H - PAD.b + 16} fontSize="10.5" fill="#64748b" textAnchor="middle" opacity={v === 150 ? 0 : 1}>{v}</text>)}
+      <text x={PAD.l + IW / 2} y={H - 4} fontSize="11" fill="#475569" textAnchor="middle">Trading days</text>
+      <path d={volPath} pathLength="1" className="draw" stroke="#10B981" strokeWidth="2.2" fill="none" style={{ strokeDashoffset: play ? 0 : 1, transitionDelay: '.4s' }} />
+      {view === 1 && <g className="fade"><line x1={PAD.l} x2={W - PAD.r} y1={yV(d.stat)} y2={yV(d.stat)} stroke="#f59e0b" strokeWidth="2" strokeDasharray="6 4" /><text x={W - PAD.r} y={yV(d.stat) - 6} fontSize="11" textAnchor="end" fill="#fbbf24">Static historical σ</text></g>}
+      {tip && <g><line x1={tip.x} x2={tip.x} y1={top} y2={H - PAD.b} stroke="#475569" /><circle cx={tip.x} cy={tip.y} r="4" fill="#fff" /></g>}
+      <rect x={PAD.l} y={top} width={IW} height={IH} fill="transparent" onMouseMove={move} />
+    </ChartBox>
+    <div className="text-center text-[11.5px] text-slate-500">GARCH(1,1) · α + β ≈ 0.94 persistence</div>
+  </div>);
+}
+
+const CHARTS = {
+  mexico: { C: ChartMexico, views: ['Scatter + regression', 'Price per m² by state'], caption: 'Price vs. surface area with per-state regression lines across the top 5 states' },
+  ba: { C: ChartBA, views: ['Neighborhood premiums', 'Model fit (R²)'], caption: 'Top 6 neighborhood valuation premiums over the city median' },
+  nairobi: { C: ChartNairobi, views: ['Forecast', 'Error vs. baseline'], caption: 'Observed hourly PM2.5, rolling 24h mean and dashed forecast band' },
+  nepal: { C: ChartNepal, views: ['Foundation', 'Superstructure', 'Top 4 predictors'], caption: 'Severe-damage probability by structural category' },
+  poland: { C: ChartPoland, views: ['Precision–Recall', 'Recall uplift'], caption: 'Precision–recall trade-off with an adjustable risk threshold' },
+  us: { C: ChartUS, views: ['PCA clusters', 'Variance explained'], caption: '4 K-Means cohorts projected onto the first two principal components' },
+  ab: { C: ChartAB, views: ['Funnel comparison', 'Lift & confidence'], caption: 'Control vs. treatment funnel conversion with significance badge' },
+  india: { C: ChartIndia, views: ['GARCH volatility', 'GARCH vs. static'], caption: 'Daily returns with GARCH(1,1) conditional volatility spikes' },
+};
+
+function ChartPanel({ project, compact }) {
+  const spec = CHARTS[project.chart]; const [view, setView] = useState(0);
+  useEffect(() => setView(0), [project.n]);
+  const play = usePlay(project.n + '-' + view); const C = spec.C;
+  return (
+    <div className="rounded-xl border border-slate-800 bg-[#0b111d] p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+        <div className="text-[11px] uppercase tracking-[.14em] text-slate-500 flex items-center gap-2"><Icon name="Activity" className="w-3.5 h-3.5 text-cyan-400" />Interactive chart</div>
+        <div className="inline-flex p-0.5 rounded-md border border-slate-800 bg-[#090D16]">
+          {spec.views.map((v, i) => <button key={v} onClick={() => setView(i)} className={`px-2.5 py-1 rounded text-[11.5px] font-medium transition-colors ${view === i ? 'bg-slate-700/70 text-white' : 'text-slate-500 hover:text-slate-200'}`}>{v}</button>)}
+        </div>
+      </div>
+      <C key={project.n} view={view} play={play} />
+      {!compact && <p className="mt-2 text-[11.5px] text-slate-500">{spec.caption}. Hover for detail. <span className="text-slate-600">Simulated distribution calibrated to WQU project metrics.</span></p>}
+    </div>
+  );
+}
+
+/* =====================================================================
+   CASE STUDY BODY (shared by roadmap panel and slide)
+   ===================================================================== */
+function CaseBody({ p, size = 'panel' }) {
+  const t = TRACKS[p.track]; const big = size === 'slide';
+  return (
+    <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-6 lg:gap-8">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`text-[11px] px-2 py-0.5 rounded border ${t.chip}`}>{t.stage} · {t.short}</span>
+          <span className="text-[12px] text-slate-500 flex items-center gap-1"><Icon name="MapPin" className="w-3.5 h-3.5" />{p.dataset}</span>
+        </div>
+        <h3 className={`mt-3 font-bold tracking-tight text-white leading-tight ${big ? 'text-2xl sm:text-[30px]' : 'text-xl sm:text-2xl'}`}>{p.title}</h3>
+
+        <Label icon="Target">Business Context</Label>
+        <p className="text-[13.5px] text-slate-300 leading-relaxed">{p.context}</p>
+
+        <Label icon="Database">Dataset Scale & Quantitative Metrics</Label>
+        <p className="text-[13px] text-slate-400 leading-relaxed">{p.scale}</p>
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {p.kpis.map(([v, l], i) => <div key={l} className="rounded-lg border border-slate-800 bg-[#0b111d] px-3 py-2.5">
+            <div className={`font-bold tabular-nums leading-tight ${i === 1 ? 'text-emerald-300' : 'text-white'} ${v.length > 9 ? 'text-[14px] sm:text-[15px]' : 'text-lg sm:text-xl'}`}>{v}</div>
+            <div className="text-[10.5px] text-slate-500 mt-1 leading-snug">{l}</div>
+          </div>)}
+        </div>
+
+        <Label icon="Workflow">Step-by-Step Pipeline</Label>
+        <ol className="relative space-y-2 pl-1">
+          {p.pipeline.map((s, i) => <li key={i} className="flex gap-3 text-[13px] text-slate-300">
+            <span className="w-5 h-5 shrink-0 rounded-full grid place-items-center text-[10px] font-mono border" style={{ borderColor: t.color + '66', color: t.color }}>{i + 1}</span>{s}</li>)}
+        </ol>
+        <div className="mt-4 rounded-lg border-l-2 bg-[#0b111d] px-4 py-3" style={{ borderColor: t.color }}>
+          <div className="text-[10.5px] uppercase tracking-[.14em] text-slate-500">What was built</div>
+          <p className="mt-1 text-[13px] text-slate-200 leading-relaxed">{p.built}</p>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-1.5">{p.stack.map(s => <span key={s} className="text-[11px] px-2 py-0.5 rounded bg-slate-800/80 text-slate-300">{s}</span>)}</div>
+      </div>
+      <div className="min-w-0 lg:sticky lg:top-24 self-start"><ChartPanel project={p} /></div>
+    </div>
+  );
+}
+const Label = ({ icon, children }) => <div className="mt-5 mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[.14em] text-slate-400"><Icon name={icon} className="w-3.5 h-3.5 text-emerald-400" />{children}</div>;
+
+/* =====================================================================
+   EXECUTIVE SUMMARY CARD (roadmap only)
+   ===================================================================== */
+function SummaryCard({ p, onCollapse, onOpen }) {
+  const t = TRACKS[p.track];
+  return (
+    <div>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[12px] text-slate-500">PROJECT {p.n} / 08</span>
+            <span className={`text-[11px] px-2 py-0.5 rounded border ${t.chip}`}>{t.stage} · {t.short}</span>
+            <span className="text-[12px] text-slate-500 flex items-center gap-1"><Icon name="MapPin" className="w-3.5 h-3.5" />{p.dataset}</span>
+          </div>
+          <h3 className="mt-2.5 text-xl sm:text-2xl font-bold tracking-tight text-white leading-tight">{p.title}</h3>
+        </div>
+        <button onClick={onCollapse} className="p-1.5 rounded-md text-slate-500 hover:text-white hover:bg-slate-800 shrink-0" aria-label="Collapse"><Icon name="ChevronUp" /></button>
+      </div>
+      <div className="mt-5 grid md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-5">
+        <div className="min-w-0 space-y-4">
+          <div>
+            <div className="mb-1.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[.14em] text-slate-400"><Icon name="Target" className="w-3.5 h-3.5 text-emerald-400" />Business Context</div>
+            <p className="text-[13.5px] text-slate-300 leading-relaxed">{p.context}</p>
+          </div>
+          <div className="rounded-lg border-l-2 bg-[#0b111d] px-4 py-3" style={{ borderColor: t.color }}>
+            <div className="flex items-center gap-2 text-[10.5px] uppercase tracking-[.14em] text-slate-500"><span style={{ color: t.color }}><Icon name="Lightbulb" className="w-3.5 h-3.5" /></span>Commercial / Behavioral Takeaway</div>
+            <p className="mt-1 text-[13.5px] text-slate-100 leading-relaxed font-medium">{p.takeaway}</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-3 md:grid-cols-1 gap-2 content-start">
+          {p.kpis.map(([v, l], i) => <div key={l} className="rounded-lg border border-slate-800 bg-[#0b111d] px-4 py-3 md:flex md:items-baseline md:justify-between md:gap-3">
+            <div className={`font-bold tabular-nums leading-tight text-lg sm:text-xl ${i === 1 ? 'text-emerald-300' : 'text-white'}`}>{v}</div>
+            <div className="text-[11px] text-slate-500 mt-1 md:mt-0 md:text-right leading-snug">{l}</div>
+          </div>)}
+        </div>
+      </div>
+      <div className="mt-6 pt-5 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <span className="text-[12px] text-slate-500">Full pipeline, build notes and interactive chart are in the slide deck.</span>
+        <button onClick={onOpen} className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-emerald-500 text-[#090D16] text-[13px] font-semibold hover:bg-emerald-400 transition-colors">Open Full Case Study in Slide Deck<Icon name="ArrowRight" /></button>
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   ROADMAP VIEW
+   ===================================================================== */
+function Roadmap({ filter, selected, setSelected, openInDeck }) {
+  const panelRef = useRef(null);
+  const sel = PROJECTS.find(p => p.n === selected);
+  const visible = p => filter === 'all' || p.track === filter;
+  useEffect(() => { if (sel && !visible(sel)) setSelected(PROJECTS.find(visible)?.n || null); }, [filter]);
+  const pick = n => { setSelected(selected === n ? null : n); setTimeout(() => panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80); };
+  return (
+    <div className="fade">
+      <div className="overflow-x-auto pb-3 -mx-5 px-5">
+        <div className="min-w-[900px]">
+          <div className="grid grid-cols-8 gap-3 mb-4">
+            {[1, 2, 3].map(k => { const t = TRACKS[k]; const span = k === 1 ? 'col-span-2' : 'col-span-3'; const on = filter === 'all' || filter === k;
+              return <div key={k} className={`${span} transition-opacity duration-500 ${on ? 'opacity-100' : 'opacity-25'}`}>
+                <div className="flex items-center gap-2 text-[11px] uppercase tracking-[.14em] font-semibold" style={{ color: t.color }}>{t.stage}<span className="text-slate-600">·</span><span className="text-slate-300 normal-case tracking-normal text-[12.5px]">{t.short}</span></div>
+                <div className="mt-2 h-[3px] rounded-full" style={{ background: `linear-gradient(90deg, ${t.color}, ${t.color}22)` }} />
+              </div>; })}
+          </div>
+          <div className="relative grid grid-cols-8 gap-3">
+            <div className="absolute left-[6%] right-[6%] top-[27px] h-px bg-gradient-to-r from-emerald-500/60 via-cyan-500/60 to-teal-300/60" />
+            {PROJECTS.map((p, i) => { const t = TRACKS[p.track]; const on = visible(p); const active = selected === p.n;
+              return <button key={p.n} disabled={!on} onClick={() => pick(p.n)} aria-expanded={active}
+                className={`relative group flex flex-col items-center text-center transition-all duration-500 ${on ? 'opacity-100' : 'opacity-20 scale-90 pointer-events-none'}`}>
+                <span className={`relative z-[1] w-14 h-14 rounded-full grid place-items-center border-2 transition-all duration-300 ${active ? 'scale-110 shadow-[0_0_0_6px_rgba(16,185,129,.12)]' : 'group-hover:scale-105'}`}
+                  style={{ borderColor: active ? t.color : '#334155', background: active ? t.color + '22' : '#111827', color: active ? t.color : '#cbd5e1' }}>
+                  <Icon name={p.icon} className="w-5 h-5" />
+                  <span className="absolute -top-1.5 -right-1.5 text-[10px] font-mono px-1.5 rounded-full bg-[#090D16] border border-slate-700 text-slate-300">{p.n}</span>
+                </span>
+                <span className={`mt-3 text-[12.5px] font-semibold leading-snug transition-colors ${active ? 'text-white' : 'text-slate-300 group-hover:text-white'}`}>{p.dataset}</span>
+                <span className="mt-1 text-[11px] text-slate-500 leading-snug line-clamp-2">{p.title}</span>
+                <span className="mt-2 text-[11px] font-semibold tabular-nums" style={{ color: t.color }}>{p.kpis[1][0]}</span>
+                {active && <span className="absolute -bottom-4 w-3 h-3 rotate-45 border-l border-t border-slate-700 bg-[#111827]" />}
+              </button>; })}
+          </div>
+        </div>
+      </div>
+      <div ref={panelRef} className={`morph mt-4 ${sel ? 'open' : ''}`}>
+        <div>
+          {sel && <div key={sel.n} className="fade rounded-2xl border border-slate-700/80 bg-[#111827] p-5 sm:p-8">
+            <SummaryCard p={sel} onCollapse={() => setSelected(null)} onOpen={() => openInDeck(sel.n)} />
+          </div>}
+        </div>
+      </div>
+      {!sel && <p className="mt-6 text-center text-[13px] text-slate-500">Select any node to expand its quantified case study.</p>}
+    </div>
+  );
+}
+
+/* =====================================================================
+   SLIDE DECK VIEW
+   ===================================================================== */
+function Deck({ filter, index, setIndex }) {
+  const list = PROJECTS.filter(p => filter === 'all' || p.track === filter);
+  const [dir, setDir] = useState(1);
+  const i = Math.min(index, list.length - 1); const p = list[i];
+  const go = useCallback(d => { setDir(d); setIndex(v => (Math.min(v, list.length - 1) + d + list.length) % list.length); }, [list.length]);
+  useEffect(() => { const k = e => { if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return; if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(1); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); } }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [go]);
+  const touch = useRef(null);
+  if (!p) return null;
+  const pad = v => String(v).padStart(2, '0');
+  return (
+    <div className="fade">
+      <div className="relative rounded-2xl border border-slate-700/80 bg-[#111827] overflow-hidden shadow-2xl shadow-black/50"
+        onTouchStart={e => touch.current = e.touches[0].clientX} onTouchEnd={e => { if (touch.current == null) return; const dx = e.changedTouches[0].clientX - touch.current; if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); touch.current = null; }}>
+        <div className="flex items-center justify-between px-5 sm:px-8 py-3.5 border-b border-slate-800 bg-[#0d1422]">
+          <div className="text-[11px] uppercase tracking-[.16em] text-slate-500">WQU Applied Data Science Lab · Executive Case Study</div>
+          <div className="font-mono text-[13px] text-slate-300 tabular-nums"><span className="text-white">{pad(i + 1)}</span> / {pad(list.length)}</div>
+        </div>
+        <div className="h-[2px] bg-slate-800"><div className="h-full bg-gradient-to-r from-emerald-500 to-cyan-500 transition-all duration-500" style={{ width: ((i + 1) / list.length * 100) + '%' }} /></div>
+        <div key={p.n} className={`${dir > 0 ? 'enter-r' : 'enter-l'} px-5 sm:px-10 py-8 sm:py-10 min-h-[560px]`}>
+          <div className="flex items-baseline gap-4 mb-1">
+            <span className="text-5xl sm:text-6xl font-extrabold tracking-tight text-slate-800 leading-none select-none">{p.n}</span>
+          </div>
+          <CaseBody p={p} size="slide" />
+        </div>
+      </div>
+      <div className="mt-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="flex items-center gap-2">
+          <button onClick={() => go(-1)} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-slate-800 text-[13px] text-slate-300 hover:text-white hover:border-slate-600"><Icon name="ArrowLeft" />Previous</button>
+          <button onClick={() => go(1)} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-emerald-500 text-[#090D16] text-[13px] font-semibold hover:bg-emerald-400">Next<Icon name="ArrowRight" /></button>
+          <span className="hidden sm:inline-flex items-center gap-1.5 ml-2 text-[11.5px] text-slate-600"><kbd className="px-1.5 rounded border border-slate-700 text-slate-400">←</kbd><kbd className="px-1.5 rounded border border-slate-700 text-slate-400">→</kbd> to navigate</span>
+        </div>
+        <div className="flex items-center gap-1.5 flex-wrap justify-center">
+          {list.map((q, k) => <button key={q.n} onClick={() => { setDir(k > i ? 1 : -1); setIndex(k); }} title={q.dataset}
+            className={`h-8 px-2.5 rounded-md text-[11.5px] font-mono transition-all ${k === i ? 'bg-slate-700 text-white' : 'text-slate-500 hover:text-slate-200 border border-slate-800'}`}>{q.n}</button>)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   APP SHELL
+   ===================================================================== */
+function ModeToggle({ mode, setMode }) {
+  const opts = [['roadmap', 'Sequential Roadmap', 'GitBranch'], ['deck', 'Executive Slide Deck', 'Presentation']];
+  return (
+    <div className="relative inline-flex p-1 rounded-full border border-slate-800 bg-[#111827]" role="tablist">
+      <span className="absolute top-1 bottom-1 rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)]" style={{ left: mode === 'roadmap' ? 4 : '50%', width: 'calc(50% - 4px)' }} />
+      {opts.map(([k, l, ic]) => <button key={k} role="tab" aria-selected={mode === k} onClick={() => setMode(k)}
+        className={`relative z-[1] w-[150px] sm:w-[180px] inline-flex items-center justify-center gap-1.5 py-1.5 rounded-full text-[12px] sm:text-[12.5px] font-semibold transition-colors duration-300 ${mode === k ? 'text-[#090D16]' : 'text-slate-400 hover:text-white'}`}>
+        <Icon name={ic} className="w-3.5 h-3.5" /><span className="hidden sm:inline">{l}</span><span className="sm:hidden">{l.split(' ').pop()}</span></button>)}
+    </div>
+  );
+}
+
+function App() {
+  const [mode, setMode] = useState(() => { try { return localStorage.getItem('wqu-mode') || 'roadmap'; } catch (e) { return 'roadmap'; } });
+  const [filter, setFilter] = useState('all');
+  const [selected, setSelected] = useState('01');
+  const [slide, setSlide] = useState(0);
+  useEffect(() => { try { localStorage.setItem('wqu-mode', mode); } catch (e) {} }, [mode]);
+  const changeFilter = f => { setFilter(f); setSlide(0); };
+  const openInDeck = n => { const list = PROJECTS.filter(p => filter === 'all' || p.track === filter); setSlide(Math.max(0, list.findIndex(p => p.n === n))); setMode('deck'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  return (
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-30 glass border-b border-slate-800/80">
+        <div className="max-w-[1320px] mx-auto px-5 lg:px-8 py-3 grid grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-3">
+          <div className="min-w-0">
+            <div className="text-[12.5px] font-semibold text-white truncate">WorldQuant University · Applied Data Science Lab</div>
+            <div className="text-[11px] text-slate-500">16 Weeks · 8 Projects</div>
+          </div>
+          <div className="hidden lg:block"><ModeToggle mode={mode} setMode={setMode} /></div>
+          <div className="text-right"><div className="text-[13px] font-semibold text-white">Aditi Biswas</div><div className="text-[11px] text-slate-500">Applied Data Science Portfolio</div></div>
+          <div className="lg:hidden col-span-2 flex justify-center"><ModeToggle mode={mode} setMode={setMode} /></div>
+        </div>
+      </header>
+
+      <main className="max-w-[1320px] mx-auto px-5 lg:px-8 pt-12 pb-20">
+        <section className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+          <div className="max-w-2xl">
+            <div className="text-[11.5px] font-semibold uppercase tracking-[.2em] text-emerald-400">8 End-to-End Case Studies</div>
+            <h1 className="mt-3 text-3xl sm:text-[42px] font-bold tracking-tight text-white leading-[1.1]">From pricing to risk to behavior—eight datasets, one analytical arc.</h1>
+            <p className="mt-4 text-[15px] text-slate-400 leading-relaxed">Seven countries, three analytical stages. Each project moves from raw data to a quantified, decision-ready result.</p>
+          </div>
+          <div className="grid grid-cols-3 gap-px rounded-lg overflow-hidden border border-slate-800 bg-slate-800 shrink-0">
+            {[['8', 'Projects'], ['16', 'Weeks'], ['3', 'Stages']].map(([k, v]) => <div key={v} className="bg-[#111827] px-5 py-3 text-center"><div className="text-xl font-bold text-white">{k}</div><div className="text-[11px] text-slate-500">{v}</div></div>)}
+          </div>
+        </section>
+
+        <div className="mt-10 flex gap-2 overflow-x-auto pb-2 -mx-5 px-5" role="tablist" aria-label="Filter by track">
+          {FILTERS.map(([k, l]) => { const on = filter === k; const t = TRACKS[k];
+            return <button key={k} role="tab" aria-selected={on} onClick={() => changeFilter(k)}
+              className={`shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full border text-[12.5px] font-medium transition-all duration-300 ${on ? 'text-white border-transparent' : 'text-slate-400 border-slate-800 hover:text-white hover:border-slate-600'}`}
+              style={on ? { background: (t ? t.color : '#10B981') + '22', boxShadow: `inset 0 0 0 1px ${(t ? t.color : '#10B981')}88` } : {}}>
+              {t && <span className="w-2 h-2 rounded-full" style={{ background: t.color }} />}{l}</button>; })}
+        </div>
+
+        <div className="mt-8">
+          {mode === 'roadmap'
+            ? <Roadmap key="r" filter={filter} selected={selected} setSelected={setSelected} openInDeck={openInDeck} />
+            : <Deck key="d" filter={filter} index={slide} setIndex={setSlide} />}
+        </div>
+      </main>
+
+      <footer className="border-t border-slate-800">
+        <div className="max-w-[1320px] mx-auto px-5 lg:px-8 py-6 flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-x-6 gap-y-2 text-[11.5px] leading-relaxed text-slate-600">
+          <span className="min-w-0 break-words">Aditi Biswas · WorldQuant University Applied Data Science Lab (16 Weeks · 8 Projects)</span>
+          <span className="min-w-0 break-words">Charts: simulated distributions calibrated to WQU project metrics.</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+document.getElementById('boot')?.remove();
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
